@@ -5,7 +5,7 @@ export function mountNotes(root) {
   let timer;
   const area = h('textarea', {
     class: 'notes',
-    placeholder: 'Jot something down…\nIt saves as you type.',
+    placeholder: 'You can take notes here, they are automatically saved on your device',
     'aria-label': 'Notes',
     spellcheck: 'true',
   });

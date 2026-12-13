@@ -26,7 +26,7 @@ async function fillIcon(el, link, customBlob) {
     el.replaceChildren((link.title || host(link.url) || '?').trim().charAt(0).toUpperCase());
     el.classList.add('letter');
   };
-  const img = h('img', { alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
+  const img = h('img', { alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', draggable: 'false' });
   img.onerror = letter;
   el.classList.remove('letter');
   let src;
@@ -149,20 +149,60 @@ export function mountLinks(root) {
     update('links', (s) => { s.links = s.links.filter((l) => l.id !== link.id); });
   });
 
-  function render() {
-    const tiles = state.links.map((link) => {
-      const icon = h('span', { class: 'tile-icon' });
-      fillIcon(icon, link);
-      return h('div', { class: 'tile' },
-        h('a', { href: link.url, rel: 'noopener noreferrer', title: link.desc || link.title },
-          icon,
-          h('span', { class: 'tile-title' }, link.title),
-          link.desc ? h('span', { class: 'tile-desc' }, link.desc) : null),
-        h('button', {
-          class: 'tile-edit', title: 'Edit', 'aria-label': `Edit ${link.title}`,
-          onclick: () => open(link),
-        }, '✎'));
+  // Reorder tiles by dragging one onto another; a bar shows which side it will land on.
+  let dragId = null;
+  const clearMarks = () => root.querySelectorAll('.drop-before, .drop-after, .moving')
+    .forEach((el) => el.classList.remove('drop-before', 'drop-after', 'moving'));
+  const landsAfter = (e, tile) => {
+    const r = tile.getBoundingClientRect();
+    return e.clientX > r.left + r.width / 2;
+  };
+
+  function makeTile(link) {
+    const icon = h('span', { class: 'tile-icon' });
+    fillIcon(icon, link);
+    const tile = h('div', { class: 'tile', draggable: 'true' },
+      h('a', { href: link.url, rel: 'noopener noreferrer', title: link.desc || link.title, draggable: 'false' },
+        icon,
+        h('span', { class: 'tile-title' }, link.title),
+        link.desc ? h('span', { class: 'tile-desc' }, link.desc) : null),
+      h('button', {
+        class: 'tile-edit', title: 'Edit', 'aria-label': `Edit ${link.title}`,
+        onclick: () => open(link),
+      }, '✎'));
+
+    tile.addEventListener('dragstart', (e) => {
+      dragId = link.id;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', link.url);
+      requestAnimationFrame(() => tile.classList.add('moving')); // after the drag image is captured
     });
+    tile.addEventListener('dragend', () => { dragId = null; clearMarks(); });
+    tile.addEventListener('dragover', (e) => {
+      if (!dragId || dragId === link.id) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      const after = landsAfter(e, tile);
+      tile.classList.toggle('drop-after', after);
+      tile.classList.toggle('drop-before', !after);
+    });
+    tile.addEventListener('dragleave', () => tile.classList.remove('drop-before', 'drop-after'));
+    tile.addEventListener('drop', (e) => {
+      if (!dragId || dragId === link.id) return;
+      e.preventDefault();
+      const moved = dragId, after = landsAfter(e, tile);
+      update('links', (s) => {
+        const item = s.links.find((l) => l.id === moved);
+        if (!item) return;
+        s.links = s.links.filter((l) => l !== item);
+        s.links.splice(s.links.findIndex((l) => l.id === link.id) + (after ? 1 : 0), 0, item);
+      });
+    });
+    return tile;
+  }
+
+  function render() {
+    const tiles = state.links.map(makeTile);
     const add = h('button', { class: 'tile tile-add', onclick: () => open(null) },
       h('span', { class: 'tile-icon' }, '+'),
       h('span', { class: 'tile-title' }, 'Add link'));

@@ -146,6 +146,11 @@ a { color: inherit; }
 .tile-desc { font-size: 11.5px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile-edit { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border: 0; border-radius: 7px; background: var(--panel-solid); cursor: pointer; opacity: 0; font-size: 13px; line-height: 1; }
 .tile:hover .tile-edit, .tile-edit:focus-visible { opacity: 1; }
+.tile[draggable="true"] { cursor: grab; }
+.tile.moving { opacity: .35; }
+.tile.drop-before::before, .tile.drop-after::after { content: ""; position: absolute; top: 8%; bottom: 8%; width: 3px; border-radius: 2px; background: var(--accent); }
+.tile.drop-before::before { left: -7px; }
+.tile.drop-after::after { right: -7px; }
 .tile-add { border: 1.5px dashed var(--line); background: none; cursor: pointer; color: var(--muted); }
 .tile-add .tile-icon { background: var(--field); color: var(--text); font-size: 26px; font-weight: 300; }
 .tile-add:hover { color: var(--text); }

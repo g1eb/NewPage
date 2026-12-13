@@ -10,7 +10,7 @@ is saved in your own browser.
 - Weather for a location you choose
 - Link tiles with your own title, description and optional custom icon
 - Notepad that saves as you type
-- Drag widgets by their handle; they snap to a grid
+- Drag widgets by their handle to move them, or by their bottom-right corner to resize; they snap to a grid
 - Light and dark themes
 - A short affirmation on each visit
 - Reset everything, with a confirmation

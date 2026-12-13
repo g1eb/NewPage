@@ -1,8 +1,9 @@
-// Snap grid: widgets sit on a 12 x 7 board of square cells and can be dragged by their handle.
+// Snap grid: widgets sit on a 12 x 7 board of square cells. Drag the handle (top right) to move a
+// widget, or its bottom-right corner to resize it.
 // While dragging, the grid lines appear and a ghost shows where the widget will land.
 
 import { state, update, defaults } from './store.js';
-import { $ } from './ui.js';
+import { $, h } from './ui.js';
 
 export const COLS = 12;
 export const ROWS = 7;
@@ -35,62 +36,87 @@ function isFree(name, target) {
   return Object.entries(state.layout).every(([other, b]) => other === name || !overlaps(target, b));
 }
 
-function startDrag(el, e) {
+// Smallest useful size for each widget, in cells.
+const MIN = {
+  clock:   { w: 3, h: 1 },
+  weather: { w: 3, h: 2 },
+  links:   { w: 2, h: 2 },
+  notes:   { w: 2, h: 2 },
+};
+
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+
+/**
+ * One pointer gesture on a widget. `mode` is "move" (drag by the handle) or
+ * "resize" (drag the bottom-right corner). Both snap to cells and refuse to overlap.
+ */
+function startGesture(el, e, mode) {
   if (board.classList.contains('stacked')) return;
   e.preventDefault();
   const name = el.dataset.widget;
   const start = { ...box(name) };
+  const min = MIN[name] || { w: 1, h: 1 };
   const ghost = $('#drop-ghost');
+  const grip = e.currentTarget;
   const origin = { x: e.clientX, y: e.clientY };
-  let target = { ...start }, ok = true;
+  let target = { ...start }, ok = true, lastGood = { ...start };
 
-  el.setPointerCapture?.(e.pointerId);
-  el.classList.add('dragging');
+  grip.setPointerCapture?.(e.pointerId);
+  el.classList.add(mode === 'move' ? 'dragging' : 'resizing');
   board.classList.add('arranging');
   place(ghost, start);
 
   const move = (ev) => {
     const dx = ev.clientX - origin.x, dy = ev.clientY - origin.y;
-    el.style.transform = `translate(${dx}px, ${dy}px)`;
-    target = {
-      ...start,
-      x: Math.max(0, Math.min(COLS - start.w, start.x + Math.round(dx / cell))),
-      y: Math.max(0, Math.min(ROWS - start.h, start.y + Math.round(dy / cell))),
-    };
+    const cx = Math.round(dx / cell), cy = Math.round(dy / cell);
+    if (mode === 'move') {
+      el.style.transform = `translate(${dx}px, ${dy}px)`;
+      target = { ...start, x: clamp(start.x + cx, 0, COLS - start.w), y: clamp(start.y + cy, 0, ROWS - start.h) };
+    } else {
+      target = { ...start, w: clamp(start.w + cx, min.w, COLS - start.x), h: clamp(start.h + cy, min.h, ROWS - start.y) };
+    }
     ok = isFree(name, target);
     ghost.classList.toggle('blocked', !ok);
     place(ghost, target);
+    if (mode === 'resize' && ok) { lastGood = target; place(el, target); } // live preview of the new size
   };
 
   const end = () => {
-    el.removeEventListener('pointermove', move);
-    el.removeEventListener('pointerup', end);
-    el.removeEventListener('pointercancel', end);
-    el.classList.remove('dragging');
+    grip.removeEventListener('pointermove', move);
+    grip.removeEventListener('pointerup', end);
+    grip.removeEventListener('pointercancel', end);
+    el.classList.remove('dragging', 'resizing');
     board.classList.remove('arranging');
     ghost.classList.remove('blocked');
     el.style.transform = '';
-    if (ok && (target.x !== start.x || target.y !== start.y)) {
-      update('layout', (s) => { s.layout[name] = target; });
+    // A move onto a taken spot snaps back; a resize keeps the largest size that fitted.
+    const result = mode === 'move' ? (ok ? target : start) : lastGood;
+    if (['x', 'y', 'w', 'h'].some((k) => result[k] !== start[k])) {
+      update('layout', (s) => { s.layout[name] = result; });
     }
     place(el);
   };
 
-  el.addEventListener('pointermove', move);
-  el.addEventListener('pointerup', end);
-  el.addEventListener('pointercancel', end);
+  grip.addEventListener('pointermove', move);
+  grip.addEventListener('pointerup', end);
+  grip.addEventListener('pointercancel', end);
 }
 
 export function initGrid() {
   board = $('#board');
   // A saved layout from another screen could be out of bounds; fall back to the default spot.
   for (const [name, b] of Object.entries(state.layout)) {
-    if (b.x < 0 || b.y < 0 || b.x + b.w > COLS || b.y + b.h > ROWS) state.layout[name] = defaults().layout[name];
+    if (b.x < 0 || b.y < 0 || b.w < 1 || b.h < 1 || b.x + b.w > COLS || b.y + b.h > ROWS) {
+      state.layout[name] = defaults().layout[name];
+    }
   }
   measure();
   for (const el of widgets()) {
     place(el);
-    el.querySelector('.handle').addEventListener('pointerdown', (e) => startDrag(el, e));
+    el.querySelector('.handle').addEventListener('pointerdown', (e) => startGesture(el, e, 'move'));
+    const resizer = h('button', { class: 'resizer', title: 'Drag to resize', 'aria-label': `Resize ${el.dataset.widget}` });
+    resizer.addEventListener('pointerdown', (e) => startGesture(el, e, 'resize'));
+    el.append(resizer);
   }
   addEventListener('resize', measure);
   board.classList.add('ready');

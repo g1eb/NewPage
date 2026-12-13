@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Tab</title>
+  <meta name="description" content="A personal, configurable start page. Everything stays in your browser.">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f2a44'/%3E%3Cpath d='M9 22V10l14 12V10' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Apply the saved theme before first paint to avoid a flash.
+    try {
+      var t = (JSON.parse(localStorage.getItem('ntab:v1')) || {}).theme || 'auto';
+      if (t === 'auto') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <div id="bg" aria-hidden="true"><div id="bg-photo"></div><div id="bg-dim"></div></div>
+
+  <main id="board" aria-label="Your workspace">
+    <div id="grid-overlay" aria-hidden="true"></div>
+    <div id="drop-ghost" aria-hidden="true"></div>
+
+    <section class="widget" data-widget="clock" aria-label="Clock">
+      <button class="handle" title="Drag to move" aria-label="Move clock"></button>
+      <div class="widget-body"></div>
+    </section>
+    <section class="widget" data-widget="weather" aria-label="Weather">
+      <button class="handle" title="Drag to move" aria-label="Move weather"></button>
+      <div class="widget-body"></div>
+    </section>
+    <section class="widget" data-widget="links" aria-label="Links">
+      <button class="handle" title="Drag to move" aria-label="Move links"></button>
+      <div class="widget-body"></div>
+    </section>
+    <section class="widget" data-widget="notes" aria-label="Notepad">
+      <button class="handle" title="Drag to move" aria-label="Move notepad"></button>
+      <div class="widget-body"></div>
+    </section>
+  </main>
+
+  <footer id="chrome">
+    <div id="credit"></div>
+    <div class="chrome-actions">
+      <button id="shuffle-bg" class="icon-btn" title="New background" aria-label="New background" hidden>
+        <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+      </button>
+      <button id="open-settings" class="icon-btn" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Settings -->
+  <dialog id="settings" aria-labelledby="settings-title">
+    <header>
+      <h2 id="settings-title">Settings</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="settings-scroll">
+      <section>
+        <h3>Appearance</h3>
+        <label class="row">Theme
+          <select id="set-theme">
+            <option value="auto">Match system</option>
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </label>
+        <label class="row">Background
+          <select id="set-bg-mode">
+            <option value="random">Random photo</option>
+            <option value="preset">Built-in set</option>
+            <option value="upload">My own picture</option>
+          </select>
+        </label>
+        <label class="row" data-show="random">New photo
+          <select id="set-bg-refresh">
+            <option value="visit">Every visit</option>
+            <option value="daily">Once a day</option>
+          </select>
+        </label>
+        <div id="presets" class="swatches" data-show="preset" role="group" aria-label="Built-in backgrounds"></div>
+        <div data-show="upload">
+          <label class="btn">Choose a picture…<input id="set-bg-file" type="file" accept="image/*" hidden></label>
+          <p class="hint">Stored only in this browser. Large pictures are scaled down automatically.</p>
+        </div>
+        <label class="row">Darken background
+          <input id="set-bg-dim" type="range" min="0" max="70" step="5">
+        </label>
+      </section>
+
+      <section>
+        <h3>Clock</h3>
+        <label class="row">Time zone
+          <select id="set-tz"><option value="auto">Automatic</option></select>
+        </label>
+        <label class="row">12-hour clock <input id="set-hour12" type="checkbox"></label>
+        <label class="row">Show seconds <input id="set-seconds" type="checkbox"></label>
+      </section>
+
+      <section>
+        <h3>Weather</h3>
+        <p class="hint" id="weather-current-loc"></p>
+        <form id="loc-form" class="inline">
+          <input id="loc-query" type="search" placeholder="Search for a city" autocomplete="off" aria-label="City">
+          <button class="btn" type="submit">Search</button>
+        </form>
+        <div id="loc-results" class="results"></div>
+        <button id="loc-geo" class="btn ghost" type="button">Use my current location</button>
+        <label class="row">Units
+          <select id="set-unit">
+            <option value="c">Celsius</option>
+            <option value="f">Fahrenheit</option>
+          </select>
+        </label>
+      </section>
+
+      <section>
+        <h3>Extras</h3>
+        <label class="row">Show an affirmation on each visit <input id="set-affirm" type="checkbox"></label>
+      </section>
+
+      <section>
+        <h3>Your data</h3>
+        <p class="hint">Everything you set up here is saved in this browser only. <a href="privacy.html">Privacy</a></p>
+        <button id="reset-all" class="btn danger" type="button">Reset everything…</button>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- Add / edit link -->
+  <dialog id="link-dialog" aria-labelledby="link-title">
+    <form id="link-form" method="dialog">
+      <header><h2 id="link-title">Add link</h2></header>
+      <label>Address<input name="url" type="text" inputmode="url" placeholder="example.com" required></label>
+      <label>Title<input name="title" type="text" maxlength="40" placeholder="Shown under the icon"></label>
+      <label>Description<input name="desc" type="text" maxlength="80" placeholder="Optional"></label>
+      <div class="icon-row">
+        <span class="tile-icon" id="link-icon-preview"></span>
+        <label class="btn ghost">Custom icon…<input name="icon" type="file" accept="image/*" hidden></label>
+        <button class="btn ghost" type="button" id="link-icon-clear" hidden>Use site icon</button>
+      </div>
+      <footer>
+        <button class="btn danger" type="button" id="link-delete" hidden>Delete</button>
+        <span class="spacer"></span>
+        <button class="btn ghost" type="button" data-close>Cancel</button>
+        <button class="btn primary" type="submit">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Confirm -->
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <footer>
+        <span class="spacer"></span>
+        <button class="btn ghost" value="cancel">Cancel</button>
+        <button class="btn danger" value="ok" id="confirm-ok">Delete</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

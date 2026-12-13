@@ -78,9 +78,11 @@ export function mountLinks(root) {
       form.title.value = link.title;
       form.desc.value = link.desc;
     }
+    else form.url.value = 'https://'; // saves typing the scheme; anything after it is the address
     refreshPreview();
     dlg.showModal();
     form.url.focus();
+    form.url.setSelectionRange(form.url.value.length, form.url.value.length);
   }
 
   form.url.addEventListener('change', () => {

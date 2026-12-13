@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy · New Tab</title>
+  <style>
+    body { font: 16px/1.6 system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1.25rem; color: #1c2330; background: #f7f8fa; }
+    h1 { font-size: 1.8rem; } h2 { font-size: 1.15rem; margin-top: 2rem; }
+    table { border-collapse: collapse; width: 100%; } td, th { text-align: left; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid #dde1e7; vertical-align: top; }
+    a { color: #2456c7; }
+    @media (prefers-color-scheme: dark) { body { background: #14171c; color: #e6e9ee; } td, th { border-color: #2c323c; } a { color: #8fb1ff; } }
+  </style>
+</head>
+<body>
+  <p><a href="./">← Back to your page</a></p>
+  <h1>Privacy</h1>
+  <p><strong>Short version: there are no accounts, no analytics and no cookies, and we have no server that receives your data.</strong> Everything you set up is saved in your own browser.</p>
+
+  <h2>What is stored, and where</h2>
+  <p>Your links, notes, layout and settings are kept in this browser's local storage. Pictures you upload (a background or custom link icons) are kept in this browser's IndexedDB. None of it is sent to us. Clearing site data, or using <em>Reset everything</em> in Settings, deletes it.</p>
+
+  <h2>Requests your browser makes to other services</h2>
+  <p>A few features load data directly from third parties. Those services see your IP address, as any website you visit does, plus what is listed here.</p>
+  <table>
+    <tr><th>Feature</th><th>Service</th><th>What is sent</th></tr>
+    <tr><td>Random background photo</td><td><a href="https://picsum.photos/">Lorem Picsum</a></td><td>A random code naming the photo. Turn off by choosing a built-in background or your own picture.</td></tr>
+    <tr><td>Weather</td><td><a href="https://open-meteo.com/">Open-Meteo</a></td><td>The city name you search for and the coordinates you chose (your own location is rounded to about 1 km). Nothing is sent until you set a location.</td></tr>
+    <tr><td>Link icons</td><td><a href="https://duckduckgo.com/">DuckDuckGo</a> icon service</td><td>The domain name of each link tile (for example <code>github.com</code>), never the full address. Tiles with an icon you uploaded send nothing.</td></tr>
+  </table>
+
+  <h2>Hosting</h2>
+  <p>This page is a static site served by GitHub Pages. GitHub may log visitor IP addresses for security, as described in its own privacy statement.</p>
+
+  <h2>Changes</h2>
+  <p>If a new feature needs to contact another service, it will be listed in the table above before it ships.</p>
+</body>
+</html>

@@ -28,9 +28,17 @@ python3 -m http.server 8000
 
 ## Deploy
 
-Enable GitHub Pages for this repository (Settings → Pages → deploy from a branch). To use your own
-domain, set it under Pages → Custom domain and add a `CNAME` DNS record pointing to
-`<user>.github.io`; GitHub provisions HTTPS for it.
+The site is published with GitHub Pages straight from the repository; there is no build step and no
+`gh-pages` package. In the repository: Settings → Pages → Source: *Deploy from a branch* → `main`, `/ (root)`.
+Merging `develop` into `main` publishes a new version. The empty `.nojekyll` file tells Pages to serve the
+files as they are.
+
+It is then available at `https://g1eb.github.io/NewPage/`. [new-page.me](https://new-page.me) is an nginx
+reverse proxy in front of that address, so the Pages *Custom domain* field stays empty and there is no
+`CNAME` file in this repository.
+
+`deploy/errors/` holds the static 429 and 50x pages that nginx serves itself; copy them to
+`/var/www/new-page-errors/` on the server.
 
 ## Use it as your start page
 
@@ -65,4 +73,5 @@ js/background.js    photo / preset / upload backgrounds
 js/grid.js          snap grid and dragging
 js/settings.js      settings panel
 js/widgets/         clock, weather, links, notes
+deploy/errors/      error pages served by nginx (not part of the site)
 ```

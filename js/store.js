@@ -19,7 +19,7 @@ export const defaults = () => ({
     next: null,                     // seed already prefetched for the next visit
   },
   clock: { timezone: 'auto', hour12: false, seconds: false },
-  weather: { name: '', lat: null, lon: null, unit: 'c' },
+  weather: { name: '', lat: null, lon: null, unit: 'f' },
   links: [
     { id: uid(), url: 'https://github.com', title: 'GitHub', desc: 'Code and pull requests', icon: false },
     { id: uid(), url: 'https://mail.google.com', title: 'Mail', desc: 'Inbox', icon: false },

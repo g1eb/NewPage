@@ -13,6 +13,10 @@ export const ROWS = 7;
 const NARROW = matchMedia('(max-width: 759px)');
 
 let board, cell = 0;
+let cancelActive = null; // undoes the move or resize in progress, if there is one
+
+/** Abandon a move or resize that is under way and put the widget back. */
+export const cancelGesture = () => cancelActive?.();
 
 const widgets = () => [...board.querySelectorAll('.widget')];
 const box = (name) => state.layout[name];
@@ -84,6 +88,7 @@ function startGesture(el, e, mode) {
   };
 
   const end = () => {
+    cancelActive = null;
     grip.removeEventListener('pointermove', move);
     grip.removeEventListener('pointerup', end);
     grip.removeEventListener('pointercancel', end);
@@ -99,6 +104,7 @@ function startGesture(el, e, mode) {
     place(el);
   };
 
+  cancelActive = () => { target = { ...start }; lastGood = { ...start }; ok = true; end(); };
   grip.addEventListener('pointermove', move);
   grip.addEventListener('pointerup', end);
   grip.addEventListener('pointercancel', end);

@@ -16,7 +16,16 @@ export function applyTheme() {
 export function initSettings() {
   const dlg = $('#settings');
   wireDialog(dlg);
-  $('#open-settings').addEventListener('click', () => { sync(); dlg.showModal(); });
+  $('#open-settings').addEventListener('click', () => {
+    sync();
+    dlg.showModal();
+    $('.settings-scroll').scrollTop = 0;
+  });
+  // Closing leaves nothing half-done behind: no search text, no result list.
+  dlg.addEventListener('close', () => {
+    $('#loc-query').value = '';
+    $('#loc-results').replaceChildren();
+  });
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
 
   // Bind a control to one setting.

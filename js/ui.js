@@ -24,6 +24,11 @@ export function toast(text, ms = 4500) {
   toastTimer = setTimeout(() => el.classList.remove('on'), ms);
 }
 
+export function hideToast() {
+  clearTimeout(toastTimer);
+  $('#toast').classList.remove('on');
+}
+
 export function confirmDialog({ title, text, ok = 'Delete' }) {
   const dlg = $('#confirm');
   $('#confirm-title').textContent = title;

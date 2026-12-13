@@ -79,11 +79,11 @@ a { color: inherit; }
   width: 30px; height: 30px; padding: 0; border: 0; border-radius: 9px; cursor: grab; touch-action: none;
   background: var(--panel-hover); opacity: 0; transition: opacity .15s;
 }
-/* Six dots, drawn as a mask so they follow the text colour and never touch the button edge */
+/* Four-way "move" arrows, drawn as a mask so they follow the text colour */
 .handle::before {
-  content: ""; position: absolute; inset: 7px; background: currentColor;
-  -webkit-mask: radial-gradient(circle, #000 1.4px, transparent 1.9px) 0 0 / 8px 5.33px;
-  mask: radial-gradient(circle, #000 1.4px, transparent 1.9px) 0 0 / 8px 5.33px;
+  content: ""; position: absolute; inset: 6px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .widget:hover .handle, .handle:focus-visible, .first-run .handle { opacity: .75; }
 

@@ -3,7 +3,7 @@
 import { state, subscribe } from '../store.js';
 import { $, h } from '../ui.js';
 
-const CACHE_KEY = 'ntab:weather';
+const CACHE_KEY = 'new-page:weather';
 const MAX_AGE = 30 * 60 * 1000;
 
 // WMO weather codes -> [label, icon]

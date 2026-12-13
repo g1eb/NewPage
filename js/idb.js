@@ -1,6 +1,6 @@
 // Tiny IndexedDB key-value store for image blobs (backgrounds, custom link icons).
 
-const DB = 'ntab';
+const DB = 'new-page';
 const STORE = 'blobs';
 let dbp;
 

@@ -1,7 +1,7 @@
 // Settings live in localStorage (small, synchronous, available before first paint).
 // Images live in IndexedDB (see idb.js).
 
-export const KEY = 'ntab:v1';
+export const KEY = 'new-page:v1';
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 

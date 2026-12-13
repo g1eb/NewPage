@@ -97,7 +97,7 @@ export function initSettings() {
     });
     if (!yes) return;
     await blobs.clear();
-    Object.keys(localStorage).filter((k) => k.startsWith('ntab:')).forEach((k) => localStorage.removeItem(k));
+    Object.keys(localStorage).filter((k) => k.startsWith('new-page:')).forEach((k) => localStorage.removeItem(k));
     location.reload();
   });
 

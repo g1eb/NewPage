@@ -50,9 +50,9 @@ reverse proxy in front of that address, so the Pages *Custom domain* field stays
 
 | What | Where |
 | --- | --- |
-| Settings, links, notes, layout | `localStorage` key `ntab:v1` |
-| Weather cache (30 minutes) | `localStorage` key `ntab:weather` |
-| Uploaded background and link icons | IndexedDB database `ntab` |
+| Settings, links, notes, layout | `localStorage` key `new-page:v1` |
+| Weather cache (30 minutes) | `localStorage` key `new-page:weather` |
+| Uploaded background and link icons | IndexedDB database `new-page` |
 
 ## Third-party services
 

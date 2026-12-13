@@ -1,4 +1,4 @@
-# ntab
+# NewPage
 
 A personal, configurable start page for your browser. No account and no server: everything you set up
 is saved in your own browser.

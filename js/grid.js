@@ -7,7 +7,10 @@ import { $, h } from './ui.js';
 
 export const COLS = 12;
 export const ROWS = 7;
-const NARROW = 760; // below this width widgets stack in a single column and dragging is off
+// Below 760px wide the stylesheet stacks widgets in one column (see the media query in
+// style.css) and dragging is off. A media query is used, not innerWidth, because mobile
+// browsers report a larger innerWidth whenever something on the page is too wide.
+const NARROW = matchMedia('(max-width: 759px)');
 
 let board, cell = 0;
 
@@ -22,11 +25,10 @@ function place(el, b = box(el.dataset.widget)) {
 }
 
 function measure() {
-  const stacked = innerWidth < NARROW;
-  board.classList.toggle('stacked', stacked);
-  if (stacked) return;
+  if (NARROW.matches) return board.style.removeProperty('--cell'); // the stylesheet sets it
+  const root = document.documentElement;
   const pad = 24, bottom = 56; // leave room for the footer buttons
-  cell = Math.floor(Math.min((innerWidth - pad * 2) / COLS, (innerHeight - pad - bottom) / ROWS));
+  cell = Math.floor(Math.min((root.clientWidth - pad * 2) / COLS, (root.clientHeight - pad - bottom) / ROWS));
   board.style.setProperty('--cell', cell + 'px');
 }
 
@@ -51,7 +53,7 @@ const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
  * "resize" (drag the bottom-right corner). Both snap to cells and refuse to overlap.
  */
 function startGesture(el, e, mode) {
-  if (board.classList.contains('stacked')) return;
+  if (NARROW.matches) return;
   e.preventDefault();
   const name = el.dataset.widget;
   const start = { ...box(name) };
@@ -119,5 +121,6 @@ export function initGrid() {
     el.append(resizer);
   }
   addEventListener('resize', measure);
+  NARROW.addEventListener('change', measure);
   board.classList.add('ready');
 }

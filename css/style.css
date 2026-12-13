@@ -29,8 +29,8 @@
 }
 
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
-body { font: 15px/1.45 var(--font); color: var(--text); overflow: hidden; background: #16181d; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { font: 15px/1.45 var(--font); color: var(--text); background: #16181d; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: inherit; }
 [hidden] { display: none !important; }
@@ -245,13 +245,21 @@ input[type="range"] { accent-color: var(--accent); width: 160px; }
 .icon-row .tile-icon { margin: 0; border: 1px solid var(--line); }
 #confirm p { margin: 0; color: var(--muted); }
 
-/* ---------- Narrow screens: one column, no dragging ---------- */
-#board.stacked { width: auto; height: 100dvh; margin: 0; padding: 16px 12px 72px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; --cell: 92px; }
-#board.stacked .widget { position: relative; left: auto; top: auto; width: auto; height: auto; min-height: 150px; flex: none; }
-#board.stacked [data-widget="links"] { min-height: 300px; }
-#board.stacked [data-widget="notes"] { min-height: 220px; display: flex; }
-#board.stacked .widget-body { container-type: inline-size; }
-#board.stacked .handle, #board.stacked .resizer, #board.stacked #grid-overlay, #board.stacked #drop-ghost { display: none; }
+/* ---------- Narrow screens: one column, no dragging ----------
+   A media query (not a class set by JavaScript) so the wide desktop board never exists on a
+   phone, even for a moment: a too-wide page makes mobile browsers widen the whole viewport.
+   Keep the width in sync with NARROW in js/grid.js. */
+@media (max-width: 759px) {
+  #board { width: auto; height: 100dvh; margin: 0; padding: 16px 12px 72px; overflow: hidden auto; display: flex; flex-direction: column; gap: 12px; --cell: 92px; }
+  #board .widget { position: relative; left: auto; top: auto; width: auto; height: auto; min-width: 0; min-height: 150px; flex: none; }
+  #board .widget-body { container-type: inline-size; }
+  #board [data-widget="links"] { min-height: 300px; }
+  /* The notepad is a flex row so its body can stretch to the full height; the body must be told
+     to take the width too, because a size container has no width of its own. */
+  #board [data-widget="notes"] { min-height: 220px; display: flex; }
+  #board [data-widget="notes"] .widget-body { flex: 1; min-width: 0; height: auto; }
+  #board .handle, #board .resizer, #grid-overlay, #drop-ghost { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
